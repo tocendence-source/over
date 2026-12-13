@@ -1,0 +1,86 @@
+/* Inspect the original artwork through a lens that follows the pointer. */
+.artwork { --x: 50%; --y: 50%; }
+.lens { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-motion=full] .artwork[data-project=overnetting] { cursor: crosshair; }
+  [data-motion=full] .lens {
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 36%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: black;
+    box-shadow: 0 0 0 1px var(--yellow);
+    scale: 0;
+    transition: scale .32s var(--ease);
+  }
+  .artwork.tracking:hover:not(.playing) .lens { scale: 1; }
+  [data-motion=full] .artwork[data-project="overnetting"].tracking:hover .lens::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: #fff9bb;
+    box-shadow: 0 -2px 8px 2px #ffda00, 0 -11px 20px 6px #ffda0059;
+    animation: scan-print .85s .13s ease-in-out both;
+  }
+  @keyframes scan-print {
+    from { top: -14%; }
+    to { top: 120%; }
+  }
+  .lens img {
+    position: absolute;
+    width: 500%;
+    max-width: none;
+    left: calc(50% - var(--x)*1.8);
+    top: calc(50% - var(--y)*1.8);
+  }
+}
+.artwork {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.artwork > img, .artwork canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.artwork canvas { opacity: 0; }
+.artwork.ready canvas { opacity: 1; transition: opacity .24s; }
+.artwork[data-project="over-adapter"] { cursor: grab; }
+.artwork[data-project="over-adapter"]:active { cursor: grabbing; }
+.artwork.plates { position: sticky; justify-self: center; max-width: calc(100svh - var(--header) - 60px); top: max(var(--header), (100svh - 38vw - 44px)/2); }
+.art-action {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #d0d0cd;
+  white-space: nowrap;
+  min-height: 30px;
+  transition: color .2s;
+}
+.art-action > span { width: 11px; height: 11px; border: 1px solid var(--yellow); border-radius: 50%; }
+.playing .art-action > span { background: var(--yellow); box-shadow: 0 0 14px #ffda0080; }
+.artwork:is(:hover,:focus-visible) .art-action { color: white; }
+button.artwork { margin-bottom: 42px; }
+.project-thumb { display: none; }
+@media (max-width: 760px) {
+  .artwork.plates { display: none; }
+  .project-thumb { display: block; width: min(68vw, 300px); margin: 0 auto 20px; }
+  button.project-thumb { margin-bottom: 56px; }
+  .art-action { font-size: 13px; }
+}

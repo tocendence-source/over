@@ -1,37 +1,84 @@
-import { getSystem, systemNeighbours } from "@/data/systems";
+import { TiltControl } from "@/components/TiltControl";
+import { ProjectArt } from "@/components/ProjectArt";
+import { systemNeighbours } from "@/data/systems";
 import { destinations } from "@/data/contacts";
+import type { System } from "@/types/content";
 import { Link } from "@/lib/router";
-import { Action, ArrowGlyph } from "@/components/ui/MagneticButton";
-import { ProjectArtwork } from "@/components/systems/ProjectArtwork";
+import { Arrow } from "@/components/Icons";
 
-export function SystemDetailPage({ id }: { id: string }) {
-  const system = getSystem(id);
-  if (!system) return <NotFoundPage />;
-  const { prev, next } = systemNeighbours(id);
-  return <article className="detail-page page-enter" aria-labelledby="project-heading">
-    <div className="wrap">
-      <div className="detail-breadcrumb"><Link to="/systems">All projects</Link><span>/</span><span>{system.category}</span></div>
-      <h1 id="project-heading" className="detail-title">{system.name}</h1>
-      <div className="detail-layout">
-        <div className="detail-copy">
-          <span className="label muted">{system.category} / {system.status === "active" ? "Active project" : "Archive"}</span>
-          <h2>{system.description}</h2>
+export function SystemDetailPage({ system }: { system: System }) {
+  const { prev, next } = systemNeighbours(system.id);
+  const archived = system.status === "archive";
+  return (
+    <article className="wrap detail">
+      <Link className="plain" to="/systems">
+        <Arrow direction="left" />
+        All projects
+      </Link>
+      <div className="columns">
+        <div>
+          <h1>{system.name}</h1>
+          <p className="category">
+            {system.category}
+            {archived && " · Archived"}
+          </p>
           <p>{system.detail}</p>
-          {system.linkNote && <p className="link-note">{system.linkNote}</p>}
-          <ul className="capabilities" aria-label={`${system.name} capabilities`}>{system.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-          <div className="detail-actions"><Action href={system.external.url} variant="solid">{system.status === "archive" ? "Original Telegram link" : "Open in Telegram"}</Action><Action href={destinations.operator.url} variant="ghost">Ask a question</Action></div>
-          {system.secondary && <a href={system.secondary.url} target="_blank" rel="noopener noreferrer" className="text-link muted">Go directly to the channel<ArrowGlyph /><span className="sr-only"> on Telegram, opens in a new tab</span></a>}
+          {system.linkNote && <p className="notice">{system.linkNote}</p>}
+          <div className="links">
+            <Link className="action" to={archived ? destinations.operator.url : system.external.url}>
+              {archived ? "Ask me about CISLOG" : "Open in Telegram"} <Arrow />
+            </Link>
+            {archived ? (
+              <Link to={system.external.url}>
+                Original link (VPN) <Arrow />
+              </Link>
+            ) : (
+              <Link to={destinations.operator.url}>
+                Ask a question <Arrow />
+              </Link>
+            )}
+          </div>
+          {system.secondary && (
+            <Link className="plain" to={system.secondary.url}>
+              Direct channel invite <Arrow />
+            </Link>
+          )}
+          <ul>
+            {system.features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
         </div>
-        <figure className="detail-media"><div className="project-art"><ProjectArtwork system={system} /></div><figcaption className="image-caption"><span>{system.name}</span><span>{system.artwork ? "Project artwork" : "Project illustration"}</span></figcaption></figure>
+        <div className="detail-visual">
+          <ProjectArt className="detail-art" system={system} />
+          <TiltControl inline />
+        </div>
       </div>
-      <nav className="detail-nav" aria-label="Other OVER projects">
-        {prev && <Link to={prev.href}><ArrowGlyph direction="left" /><span><small>Previous project</small>{prev.name}</span></Link>}
-        {next && <Link to={next.href}><span><small>Next project</small>{next.name}</span><ArrowGlyph direction="right" /></Link>}
+      <nav aria-label="Other projects">
+        {prev && (
+          <Link to={prev.href}>
+            <Arrow direction="left" />
+            {prev.name}
+          </Link>
+        )}
+        {next && (
+          <Link to={next.href}>
+            {next.name}
+            <Arrow direction="right" />
+          </Link>
+        )}
       </nav>
-    </div>
-  </article>;
+    </article>
+  );
 }
 
 export function NotFoundPage() {
-  return <div className="detail-page"><div className="wrap not-found"><span className="label muted">404 / Page not found</span><h1>This page isn't here.</h1><p className="lede">You can still explore the projects or get in touch.</p><Action to="/systems" variant="solid">Back to the projects</Action></div></div>;
+  return (
+    <div className="wrap fallback">
+      <h1>Page not found</h1>
+      <Link className="action" to="/systems">
+        All projects <Arrow direction="right" />
+      </Link>
+    </div>
+  );
 }

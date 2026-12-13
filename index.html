@@ -2,105 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#090a08" />
+    <meta name="theme-color" content="#000000" />
     <meta name="referrer" content="no-referrer" />
-
-    <title>OVER — Open-source Verification and Evidence Recon</title>
-    <meta
-      name="description"
-      content="OVER brings together open-source researchers, practical OSINT tools, and methods for checking information and connecting evidence."
-    />
-    <meta name="author" content="OVER / New_Over" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <title>Over — Independent OSINT researcher</title>
+    <meta name="description" content="I’m Over. I build tools for open-source research and write about how I verify evidence. Explore OverNetting, ShkoloDrive, OVER Adapter and the CISLOG archive." />
+    <meta name="author" content="New_Over" />
     <link rel="canonical" href="https://over.is-a.dev/" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="OVER" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="OVER — Open-source Verification and Evidence Recon" />
-    <meta
-      property="og:description"
-      content="Independent OSINT research, practical tools, and shared methods. Explore OverNetting, ShkoloDrive, OVER Adapter, and CISLOG."
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/images/eclipse.webp" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Over — Independent OSINT researcher" />
+    <meta property="og:description" content="My OSINT tools, research methods and Telegram projects." />
     <meta property="og:url" content="https://over.is-a.dev/" />
     <meta property="og:image" content="https://over.is-a.dev/images/og.jpg" />
-    <meta property="og:image:alt" content="A dark metallic evidence core ringed by thin gold orbits and sparse connection nodes." />
+    <meta property="og:image:alt" content="Over. A stone hand reaches toward an eclipsed planet." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://over.is-a.dev/images/og.jpg" />
-    <meta name="twitter:image:alt" content="OVER's dark metallic evidence core with champagne-gold orbits" />
-    <meta name="twitter:title" content="OVER — Open-source Verification and Evidence Recon" />
-    <meta
-      name="twitter:description"
-      content="Independent OSINT research, practical tools, and shared methods."
-    />
-
-    <!-- The favicon remains available independently of artwork loading. -->
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070706'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23C8A65A' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23E2C77A'/%3E%3Cpath d='M16 2v6M16 24v6M2 16h6M24 16h6' stroke='%23725D32' stroke-width='1'/%3E%3C/svg%3E"
-    />
-    <!-- Strict browser policy. Scripts execute only from same-origin, hash-named
-         files emitted by the build, so no 'unsafe-inline', 'unsafe-eval', or data:
-         source exists in script-src. Styles keep 'unsafe-inline' solely because
-         React positions diagrams and reveal timings through style attributes.
-         Fonts are self-hosted (no third-party origins anywhere in the policy).
-         frame-ancestors 'none' denies framing where the host cannot send an
-         X-Frame-Options header; the equivalent header policy lives in
-         public/_headers and is documented in SECURITY.md. -->
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cdn4.telesco.pe https://cdn5.telesco.pe; connect-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
-    />
-    <link rel="preload" as="image" href="/images/evidence-core.jpg" />
-
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "OVER",
-        "alternateName": "Open-source Verification and Evidence Recon",
+        "@type": "Person",
+        "name": "Over",
+        "alternateName": "New_Over",
         "url": "https://over.is-a.dev/",
-        "description": "Independent research network for open-source verification, OSINT tools, and investigative methodology.",
-        "founder": { "@type": "Person", "name": "New_Over", "sameAs": "https://t.me/New_Over" },
-        "slogan": "Analyze. Correlate. Verify.",
-        "knowsAbout": ["OSINT", "GEOINT", "SOCMINT", "HUMINT", "Verification", "Threat labelling"],
-        "sameAs": [
-          "https://t.me/over_adpt",
-          "https://t.me/overnetting_bot",
-          "https://t.me/ShkoloDrive",
-          "https://t.me/New_Over"
-        ]
+        "jobTitle": "Independent OSINT researcher",
+        "sameAs": ["https://t.me/New_Over"]
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <div style="padding: 3rem; font-family: Georgia, serif; color: #eeeae0; background: #090a08">
-        <h1 style="font-size: 2.5rem; margin: 1rem 0">OVER</h1>
-        <p>Open-source Verification and Evidence Recon. Analyze. Correlate. Verify. OSINT / GEOINT / HUMINT.</p>
-        <p>
-          OVER brings together open-source researchers, analysts, and data collectors. The interactive artwork requires JavaScript; the projects and contacts are available below.
-        </p>
+      <main class="wrap chapter">
+        <h1>Over</h1>
+        <p>I’m an independent OSINT researcher. I build tools and share my methods.</p>
         <h2>Projects</h2>
-        <p><a href="https://t.me/overnetting_bot" target="_blank" rel="noopener noreferrer">OverNetting</a>: an OSINT bot for digital traces, cross-platform searches, an AI assistant, and relationship graphs.</p>
-        <p><a href="https://t.me/ShkoloDrive" target="_blank" rel="noopener noreferrer">ShkoloDrive</a>: practical GEOINT, Temporal OSINT, SOCMINT, and case breakdowns.</p>
-        <p><a href="https://t.me/over_adpt" target="_blank" rel="noopener noreferrer">OVER Adapter</a>: community connections, Telegram infrastructure, and data flows.</p>
-        <p><a href="https://t.me/cislog" target="_blank" rel="noopener noreferrer">CISLOG (original link)</a>: previously listed as free CIS-focused user protection. The original handle now displays a VPN service; the protection project's current destination is unverified.</p>
-        <h2>Methodology</h2>
-        <p>Input, extraction, correlation, validation, evidence. Confidence is recorded as LOW, MED, HIGH, or CONFIRMED.</p>
-        <h2>About</h2>
-        <p>New_Over founded the OVER community and runs OverNetting and ShkoloDrive.</p>
-        <p><a href="https://t.me/New_Over" target="_blank" rel="noopener noreferrer">Contact @New_Over</a> or <a href="https://t.me/cisinter_4" target="_blank" rel="noopener noreferrer">@cisinter_4</a> on Telegram.</p>
-      </div>
+        <ul>
+          <li><a href="https://t.me/overnetting_bot">OverNetting</a> — a research bot for comparing digital traces.</li>
+          <li><a href="https://t.me/ShkoloDrive">ShkoloDrive</a> — case studies and research methods.</li>
+          <li><a href="https://t.me/over_adpt">OVER Adapter</a> — community and channels.</li>
+          <li>CISLOG — archived scam reporting project. The former address now points to a VPN service.</li>
+        </ul>
+        <p>Message me on Telegram at <a href="https://t.me/New_Over">@New_Over</a> or <a href="https://t.me/cisinter_4">@cisinter_4</a>.</p>
+      </main>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
