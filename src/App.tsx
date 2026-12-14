@@ -4,7 +4,8 @@ import { Header } from "@/components/Header";
 import { Home } from "@/pages/Home";
 import { NotFoundPage, SystemDetailPage } from "@/pages/Detail";
 import { useRoute, Link } from "@/lib/router";
-import { getSystem } from "@/data/systems";
+import { ChannelPosts } from "@/pages/shkolodrive/ChannelPosts";
+import { getSystem, postsPath } from "@/data/systems";
 import { Arrow } from "./components/Icons";
 
 const sections = new Map([
@@ -38,11 +39,14 @@ class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 export default function App() {
   const path = useRoute();
   const home = sections.has(path);
-  const project = getSystem(/^\/systems\/([^/]+)$/.exec(path)?.[1]);
+  const posts = path === postsPath;
+  const project = getSystem(posts ? "shkolodrive" : /^\/systems\/([^/]+)$/.exec(path)?.[1]);
   const [active, setActive] = useState("");
   const previous = useRef(path);
   useLayoutEffect(() => {
-    const title = sections.get(path) ?? project?.name ?? "Page not found";
+    const title = posts
+      ? "ShkoloDrive · Selected posts"
+      : (sections.get(path) ?? project?.name ?? "Page not found");
     document.title = title ? title + " — Over" : "Over — Independent OSINT researcher";
     const target = document.getElementById(home && path !== "/" ? path.slice(1) : "main");
     const withinHome = home && previous.current !== path && sections.has(previous.current);
@@ -78,7 +82,15 @@ export default function App() {
       <Header active={home ? active : project ? "/systems" : ""} />
       <main id="main" tabIndex={-1}>
         <TiltProvider view={home ? "home" : path}>
-          {home ? <Home /> : project ? <SystemDetailPage key={path} system={project} /> : <NotFoundPage />}
+          {home ? (
+            <Home />
+          ) : posts && project ? (
+            <ChannelPosts system={project} />
+          ) : project ? (
+            <SystemDetailPage key={path} system={project} />
+          ) : (
+            <NotFoundPage />
+          )}
         </TiltProvider>
       </main>
       <footer className="wrap">

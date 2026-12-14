@@ -13,7 +13,8 @@ const { damp, smoothstep, clamp } = T.MathUtils;
 function sculpture(buffer: ArrayBuffer) {
   const [size, tip] = new Uint16Array(buffer, 0, 2);
   const vertices = new Int16Array(buffer, 4, size * 6);
-  const faces = new Uint16Array(buffer, 4 + size * 12);
+  const shading = new Uint8Array(buffer, 4 + size * 12, size * 4);
+  const faces = new Uint16Array(buffer, 4 + size * 16);
   const poses = [0, 1].map((pose) => {
     const geometry = new T.BufferGeometry();
     const data = vertices.subarray(pose * size * 3, (pose + 1) * size * 3);
@@ -27,6 +28,7 @@ function sculpture(buffer: ArrayBuffer) {
     return { geometry, top: new T.Vector3().fromBufferAttribute(attribute, tip) };
   });
   const [rest, open] = poses;
+  rest.geometry.setAttribute("sculpt", new T.BufferAttribute(shading, 4, true));
   rest.geometry.setAttribute("extended", open.geometry.getAttribute("position"));
   rest.geometry.setAttribute("extendedNormal", open.geometry.getAttribute("normal"));
   return { geometry: rest.geometry, from: rest.top, to: open.top };
@@ -54,12 +56,13 @@ function orbit() {
 }
 
 export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonElement, signal: AbortSignal) {
-  const [model, map] = await Promise.all([
-    fetch("/scene/reach.bin", { signal }).then((r) => {
+  const [model, map, relief] = await Promise.all([
+    fetch("/scene/sculpt.bin", { signal }).then((r) => {
       if (!r.ok) throw new Error("Hand unavailable");
       return r.arrayBuffer();
     }),
     new T.TextureLoader().loadAsync("/scene/basalt.webp"),
+    new T.TextureLoader().loadAsync("/scene/impact.webp"),
   ]);
   signal.throwIfAborted();
   const context = canvas.getContext("webgl2", {
@@ -70,6 +73,7 @@ export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonEl
   if (!context) throw new Error("WebGL unavailable");
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.flipY = false;
+  relief.wrapS = T.RepeatWrapping;
   const renderer = new T.WebGLRenderer({ canvas, context });
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 15);
   camera.position.z = 6;
@@ -86,6 +90,7 @@ export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonEl
     uLight: { value: light },
     uOffset: { value: new T.Vector2() },
     uBasalt: { value: map },
+    uRelief: { value: relief },
   };
   const poses = sculpture(model);
   const hand = new T.Mesh(
@@ -98,7 +103,7 @@ export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonEl
     }),
   );
   const orb = new T.Mesh(
-    new T.SphereGeometry(radius, 128, 88),
+    new T.SphereGeometry(radius, 240, 152),
     new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader }),
   );
   const additive = { uniforms, transparent: true, depthWrite: false, blending: T.AdditiveBlending };
@@ -352,6 +357,7 @@ export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonEl
         obj.material.dispose();
       }
       map.dispose();
+      relief.dispose();
       renderer.dispose();
     },
     { once: true },

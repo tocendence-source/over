@@ -2,7 +2,7 @@ import { TiltControl } from "@/components/TiltControl";
 import { ProjectArt } from "@/components/ProjectArt";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "@/lib/router";
-import { systems } from "@/data/systems";
+import { postsPath, systems } from "@/data/systems";
 import { stages, confidenceTiers } from "@/data/methodology";
 import { destinations } from "@/data/contacts";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -49,6 +49,24 @@ function Projects() {
                 <Link to={item.href} ariaLabel={"Details for " + item.name}>
                   Details
                 </Link>
+                {item.id === "shkolodrive" && (
+                  <Link to={postsPath} className="posts-link">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 4h10a4 4 0 014 4v7a4 4 0 01-4 4H9l-6 3V8a4 4 0 014-4Z" />
+                      <path d="M7 10h10M7 14h6" />
+                    </svg>
+                    Read posts
+                  </Link>
+                )}
                 {item.status === "active" ? (
                   <Link to={item.external.url} ariaLabel={"Open " + item.name + " in Telegram"}>
                     Telegram <Arrow />

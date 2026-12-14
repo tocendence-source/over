@@ -11,7 +11,15 @@ const actions: Record<string, string> = {
   cislog: "Split the mask",
 };
 
-export function ProjectArt({ system, className }: { system: System; className: string }) {
+export function ProjectArt({
+  system,
+  className,
+  action = actions[system.id],
+}: {
+  system: System;
+  className: string;
+  action?: string;
+}) {
   const { moving } = useMotion();
   const [failed, setFailed] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -75,7 +83,7 @@ export function ProjectArt({ system, className }: { system: System; className: s
       onClick={() => {
         if (!gallery.current) pending.current = id;
       }}
-      aria-label={actions[id] + " — " + system.name}
+      aria-label={action + " — " + system.name}
     >
       {image}
       <canvas ref={canvas} aria-hidden="true" />
@@ -86,7 +94,7 @@ export function ProjectArt({ system, className }: { system: System; className: s
       )}
       <span className="art-action">
         <span aria-hidden="true" />
-        {actions[id]}
+        {action}
       </span>
     </button>
   );

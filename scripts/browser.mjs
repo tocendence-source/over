@@ -64,7 +64,7 @@ async function check(width, height) {
     await page.locator(".menu-button").tap();
     await page.getByText("Projects", { exact: true }).tap();
   } else {
-    await page.locator(".motion").click();
+    await page.locator(".motion:not(.tilt-control)").click();
     await page.reload();
     await page.waitForSelector(".motion");
     assert.equal(await page.locator("canvas").count(), 0);
@@ -82,6 +82,78 @@ async function check(width, height) {
     await page.goBack();
     await page.waitForSelector("#systems");
   }
+  const postsPath = "/systems/shkolodrive/posts";
+  await page.getByRole("link", { name: "Read posts" }).click();
+  await page.waitForURL("**/#" + postsPath);
+  await page.waitForSelector(".channel-stream");
+  assert.equal(await page.locator(".dispatch").count(), 2);
+  await inspect();
+  if (!mobile) {
+    await page.locator(".channel-toc button").last().click();
+    await page.waitForSelector(".channel-toc button:last-child[aria-current]");
+    assert(
+      await page
+        .locator(".dispatch")
+        .last()
+        .evaluate((node) => document.activeElement === node),
+    );
+  }
+  for (const article of await page.locator(".dispatch").all()) {
+    await article.locator("summary").click();
+    await article.locator(".dispatch-answer").waitFor();
+    await article.locator(".dispatch-image").evaluate((img) => img.decode());
+  }
+  const activate = (locator) => (mobile ? locator.tap() : locator.press("Enter"));
+  const days = page.locator(".week-row");
+  await activate(days.first());
+  assert.match(await page.locator(".week [role=status]").innerText(), /23:00/);
+  await activate(days.last());
+  await page.waitForSelector(".week .lost-hours");
+  await activate(page.locator(".polar-expand"));
+  const panorama = page.getByRole("dialog", { name: "Обсерватория POLAR" });
+  await panorama.waitFor();
+  await activate(panorama.getByRole("button", { name: "2023" }));
+  const construction = panorama.locator("img");
+  await construction.evaluate((image) => image.decode());
+  assert.equal(await construction.getAttribute("src"), "/images/shkolodrive/polar-2023.webp");
+  await inspect();
+  if (mobile) await panorama.getByRole("button", { name: "Закрыть" }).tap();
+  else await page.keyboard.press("Escape");
+  await panorama.waitFor({ state: "hidden" });
+  assert.equal(await page.getByRole("slider").getAttribute("aria-valuetext"), "2023");
+  await activate(page.locator(".snapshots .try-again"));
+  const year = page.getByRole("slider", { name: "Год снимка" });
+  assert.equal(await year.getAttribute("aria-valuetext"), "2025");
+  if (mobile) {
+    await page.getByRole("button", { name: "2023" }).tap();
+    await page.getByRole("button", { name: "2024" }).tap();
+  } else {
+    await year.press("Home");
+    assert.equal(await year.getAttribute("aria-valuetext"), "2023");
+    await year.press("ArrowRight");
+  }
+  await activate(page.locator(".report-link"));
+  await page.getByText("Персеиды", { exact: true }).waitFor();
+  await inspect();
+  await page.getByRole("button", { name: "EN — English" }).click();
+  await page.getByText("A message at 3 a.m.", { exact: true }).last().waitFor();
+  assert.equal(await page.locator(".dispatch details[open]").count(), 2);
+  await page.getByText("Perseids", { exact: true }).waitFor();
+  assert.equal(await page.locator(".exercise .discovered").count(), 2);
+  await activate(page.locator(".week .try-again"));
+  await activate(page.locator(".snapshots .try-again"));
+  assert.equal(await page.locator(".exercise .discovered, .report-sheet, .lost-hours").count(), 0);
+  assert.equal(await page.getByRole("slider").getAttribute("aria-valuetext"), "2025");
+  assert.equal(await page.locator(".channel-end a").getAttribute("href"), "https://t.me/+OI5UGXchMRg1NDY6");
+  await inspect();
+  await page.getByRole("link", { name: "Project details" }).click();
+  await page.getByRole("link", { name: "Read selected posts" }).click();
+  await page.waitForURL("**/#" + postsPath);
+  await page.reload();
+  await page.getByRole("heading", { name: "Сообщение в три ночи" }).waitFor();
+  await page.getByRole("link", { name: "О проекте" }).click();
+  await page.locator(".detail > .plain").click();
+  await page.waitForSelector("#systems");
   await page.getByText("How I rate confidence").click();
   await page.waitForSelector("dt");
   assert.equal(await page.locator("dt").count(), 4);
@@ -196,10 +268,34 @@ async function checkScene() {
   await page.goto(origin);
   const control = page.locator(".live .ignite");
   await page.waitForFunction(() => window.draws > 0);
-  for (const selector of [".ignite span", ".motion"]) {
+  for (const selector of [".ignite span", ".cover .motion:not(.tilt-control)", ".cover .tilt-control"]) {
     const bounds = await page.locator(selector).boundingBox();
     assert(bounds.y + bounds.height <= 640 && bounds.x + bounds.width <= 320);
   }
+  const tiltButton = page.locator(".cover .tilt-control");
+  // Headless Chromium cannot present the device permission prompt.
+  await page.evaluate(() => {
+    let granted = false;
+    Object.defineProperty(DeviceOrientationEvent, "requestPermission", {
+      value: async () => {
+        if (granted) return "granted";
+        granted = true;
+        return "denied";
+      },
+    });
+  });
+  await tiltButton.tap();
+  await tiltButton.getByText("Tilt blocked").waitFor();
+  await tiltButton.tap();
+  await page.waitForFunction(() => {
+    window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 40, gamma: 0 }));
+    return document.querySelector(".cover .tilt-control")?.textContent.includes("Tilt on");
+  });
+  await page.evaluate(() => {
+    window.dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 5, beta: 30, gamma: 15 }));
+  });
+  assert.equal(await page.locator("#systems .tilt-control").getAttribute("aria-pressed"), "true");
+  await tiltButton.tap();
   await page.touchscreen.tap(168, 427);
   await page.waitForSelector(".ignite.lit");
   await page.waitForSelector(".ignite.lit", { state: "detached" });

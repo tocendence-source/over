@@ -75,6 +75,7 @@ export const systems: System[] = [
   },
 ];
 
+export const postsPath = "/systems/shkolodrive/posts";
 export const getSystem = (id?: string) => systems.find((system) => system.id === id);
 export const systemNeighbours = (id: string) => {
   const index = systems.findIndex((system) => system.id === id);

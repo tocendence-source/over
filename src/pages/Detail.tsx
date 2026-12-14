@@ -1,6 +1,6 @@
 import { TiltControl } from "@/components/TiltControl";
 import { ProjectArt } from "@/components/ProjectArt";
-import { systemNeighbours } from "@/data/systems";
+import { postsPath, systemNeighbours } from "@/data/systems";
 import { destinations } from "@/data/contacts";
 import type { System } from "@/types/content";
 import { Link } from "@/lib/router";
@@ -25,10 +25,20 @@ export function SystemDetailPage({ system }: { system: System }) {
           <p>{system.detail}</p>
           {system.linkNote && <p className="notice">{system.linkNote}</p>}
           <div className="links">
-            <Link className="action" to={archived ? destinations.operator.url : system.external.url}>
-              {archived ? "Ask me about CISLOG" : "Open in Telegram"} <Arrow />
-            </Link>
-            {archived ? (
+            {system.id === "shkolodrive" ? (
+              <Link className="action" to={postsPath}>
+                Read selected posts <Arrow direction="right" />
+              </Link>
+            ) : (
+              <Link className="action" to={archived ? destinations.operator.url : system.external.url}>
+                {archived ? "Ask me about CISLOG" : "Open in Telegram"} <Arrow />
+              </Link>
+            )}
+            {system.secondary ? (
+              <Link to={system.secondary.url}>
+                Join the channel <Arrow />
+              </Link>
+            ) : archived ? (
               <Link to={system.external.url}>
                 Original link (VPN) <Arrow />
               </Link>
@@ -38,9 +48,9 @@ export function SystemDetailPage({ system }: { system: System }) {
               </Link>
             )}
           </div>
-          {system.secondary && (
-            <Link className="plain" to={system.secondary.url}>
-              Direct channel invite <Arrow />
+          {system.id === "shkolodrive" && (
+            <Link className="plain" to={system.external.url}>
+              ShkoloDrive adapter <Arrow />
             </Link>
           )}
           <ul>

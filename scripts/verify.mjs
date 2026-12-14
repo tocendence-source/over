@@ -73,6 +73,8 @@ for (const path of [
   "images/og.jpg",
   "images/eclipse.webp",
   "scene/basalt.webp",
+  "scene/impact.webp",
+  ...[2023, 2024, 2025].map((year) => "images/shkolodrive/polar-" + year + ".webp"),
   "scene/hand-license.txt",
   "scene/three-license.txt",
   "images/new-over.jpg",
@@ -82,10 +84,10 @@ for (const path of [
   requireFile("public/" + path);
 console.log("Verified projects, contacts, method, assets, profile and security policies.");
 
-// Hand stream: count and fingertip index, two XYZ poses, then shared triangles.
-const hand = readFileSync("public/scene/reach.bin");
+// Hand stream: count and fingertip index, two XYZ poses, four shading bytes per vertex, then shared triangles.
+const hand = readFileSync("public/scene/sculpt.bin");
 const vertexCount = hand.readUInt16LE(0);
-const indicesOffset = 4 + vertexCount * 12;
+const indicesOffset = 4 + vertexCount * 16;
 assert(hand.readUInt16LE(2) < vertexCount && hand.length > indicesOffset);
 assert.equal((hand.length - indicesOffset) % 6, 0);
 for (let i = indicesOffset; i < hand.length; i += 2) assert(hand.readUInt16LE(i) < vertexCount);
