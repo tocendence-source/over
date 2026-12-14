@@ -31,52 +31,6 @@
   color: #e1e1df;
 }
 .exercise button:focus-visible, .exercise input:focus-visible { outline-color: var(--yellow); outline-offset: 2px; }
-.week-chart { position: relative; margin-left: 38px; margin-right: 10px; }
-.week-hours {
-  display: flex;
-  justify-content: space-between;
-  color: #bcbcbc;
-  font-size: 12px;
-  margin-inline: -8px;
-  padding-bottom: 7px;
-}
-.week-chart::before {
-  content: "";
-  position: absolute;
-  inset: 24px 0 0;
-  background: repeating-linear-gradient(to right, #ffffff15 0 1px, transparent 1px 25%);
-  border-right: 1px solid #ffffff15;
-  pointer-events: none;
-}
-.week-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: calc(100% + 38px);
-  margin-left: -38px;
-  height: 44px;
-  border-radius: 5px;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 650;
-  color: #e6e6e2;
-}
-.week-row span { width: 38px; padding-left: 4px; }
-.week-row svg { width: calc(100% - 38px); height: 36px; color: var(--yellow); }
-.week-row[aria-pressed=true] { background: #ffda0015; color: var(--yellow); }
-.week-row[aria-pressed=true] .signal { filter: drop-shadow(0 0 4px #ffda00a8); }
-.week-chart:has(.time-probe) .week-hours span { visibility: hidden; }
-.time-probe { position: absolute; inset-block: 0; width: 1px; background: #ffffffb3; pointer-events: none; }
-.time-probe span {
-  position: absolute;
-  transform: translateX(-50%);
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: var(--light);
-  color: #050505;
-  font-size: 12px;
-  font-weight: 750;
-}
 .snapshot-window {
   position: relative;
   isolation: isolate;
@@ -178,14 +132,12 @@
 .snapshot-years button { font-size: 14px; min-width: 44px; min-height: 38px; color: var(--muted); font-weight: 650; }
 .snapshot-years button[aria-pressed=true] { color: var(--yellow); }
 @media (hover:hover) {
-  .week-row:hover { background: #ffffff0f; color: var(--yellow); }
   .snapshot-years button:hover, .try-again:hover { color: var(--light); }
   .report-link:hover { color: black; background: white; }
 }
 [data-motion=full] .observatory .present { animation: develop .5s var(--ease); }
 @keyframes develop { from { opacity: .6; filter: grayscale(1); } }
 [data-motion=full] .report-sheet { animation: unfold .45s var(--ease); }
-[data-motion=full] .lost-hours { animation: answer-in .32s var(--ease); }
 @keyframes unfold { from { opacity: 0; transform: translateY(60%) rotate(-14deg); } }
 @container (max-width: 390px) {
   .exercise-note { font-size: 13px; }

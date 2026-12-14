@@ -3,7 +3,7 @@
 export const posts = [
   {
     id: 194,
-    exercise: "week",
+    exercise: null,
     date: "2026-04-03T21:58:29",
     image: "temporal.jpg",
     width: 876,
@@ -13,10 +13,10 @@ export const posts = [
       title: "Сообщение в три ночи",
       intro:
         "Если чувак один раз написал в три часа ночи, это, конечно, ничего не значит. А если он пишет так каждый день? И каждый раз с четырёх утра до одиннадцати у него тишина.",
-      question: "А теперь другой график. В какой будний день переписка обрывается раньше? Нажми на строку.",
+      question: "Что ты заметишь, если разложишь сообщения по дням недели?",
       reveal: "Открыть разбор",
       answer: [
-        "С понедельника по четверг наш парнишка появляется с 08:00 до 09:00 и с 18:00 до 23:00. По выходным просыпается в сети только после двенадцати. А по пятницам стабильно исчезает после семи вечера.",
+        "Возьмём другой пример. Обычно наш парнишка сидит в сети до одиннадцати вечера. А по пятницам стабильно исчезает после семи.",
         "Вот эта пятница мне и интересна. Если свалить всё в один график, она потеряется. Мы пока знаем только, когда в аккаунте тихо. Почему так происходит — отдельный вопрос.",
       ],
     },
@@ -24,10 +24,10 @@ export const posts = [
       title: "A message at 3 a.m.",
       intro:
         "One message at three in the morning tells you very little. But what if the same account posts at three every night, then goes quiet from four until eleven?",
-      question: "Try a different example. Which weekday goes quiet earlier than the others? Pick a row.",
+      question: "What changes when you sort the messages by day of the week?",
       reveal: "Read the breakdown",
       answer: [
-        "From Monday to Thursday our guy is online from 8 to 9 a.m. and again from 6 to 11 p.m. On weekends he first shows up after noon. Every Friday, though, he disappears at seven in the evening.",
+        "Take another example. Our guy is usually online until 11 p.m. Every Friday, though, he disappears at seven.",
         "Friday is what catches my eye. Combine all the days in one chart and you might miss it. We know when the account goes quiet. Why it goes quiet is a separate question.",
       ],
     },

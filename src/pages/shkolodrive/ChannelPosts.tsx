@@ -7,7 +7,7 @@ import { destinations } from "@/data/contacts";
 import { Link } from "@/lib/router";
 import type { System } from "@/types/content";
 import { posts } from "./posts";
-import { ActivityWeek, SnapshotArchive } from "./Exercises";
+import { SnapshotArchive } from "./Exercises";
 import "./channel.css";
 
 type Language = "ru" | "en";
@@ -38,11 +38,7 @@ function Message({ post, language }: { post: (typeof posts)[number]; language: L
         <h2 id={"post-" + post.id}>{copy.title}</h2>
         <p>{copy.intro}</p>
         <p className="dispatch-question">{copy.question}</p>
-        {post.exercise === "week" ? (
-          <ActivityWeek ru={language === "ru"} />
-        ) : (
-          <SnapshotArchive ru={language === "ru"} />
-        )}
+        {post.exercise === "archive" && <SnapshotArchive ru={language === "ru"} />}
         <details>
           <summary>
             <svg

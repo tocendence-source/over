@@ -104,11 +104,9 @@ async function check(width, height) {
     await article.locator(".dispatch-image").evaluate((img) => img.decode());
   }
   const activate = (locator) => (mobile ? locator.tap() : locator.press("Enter"));
-  const days = page.locator(".week-row");
-  await activate(days.first());
-  assert.match(await page.locator(".week [role=status]").innerText(), /23:00/);
-  await activate(days.last());
-  await page.waitForSelector(".week .lost-hours");
+  const firstPost = page.locator(".dispatch").first();
+  assert.equal(await firstPost.locator(".exercise").count(), 0);
+  await firstPost.getByText(/Вот эта пятница/).waitFor();
   await activate(page.locator(".polar-expand"));
   const panorama = page.getByRole("dialog", { name: "Обсерватория POLAR" });
   await panorama.waitFor();
@@ -139,10 +137,10 @@ async function check(width, height) {
   await page.getByText("A message at 3 a.m.", { exact: true }).last().waitFor();
   assert.equal(await page.locator(".dispatch details[open]").count(), 2);
   await page.getByText("Perseids", { exact: true }).waitFor();
-  assert.equal(await page.locator(".exercise .discovered").count(), 2);
-  await activate(page.locator(".week .try-again"));
+  await firstPost.getByText(/Friday is what catches/).waitFor();
+  assert.equal(await page.locator(".snapshots .discovered").count(), 1);
   await activate(page.locator(".snapshots .try-again"));
-  assert.equal(await page.locator(".exercise .discovered, .report-sheet, .lost-hours").count(), 0);
+  assert.equal(await page.locator(".snapshots .discovered, .report-sheet").count(), 0);
   assert.equal(await page.getByRole("slider").getAttribute("aria-valuetext"), "2025");
   assert.equal(await page.locator(".channel-end a").getAttribute("href"), "https://t.me/+OI5UGXchMRg1NDY6");
   await inspect();
