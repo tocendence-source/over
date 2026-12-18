@@ -20,24 +20,27 @@ export function Observatory({ years, year, ru, select }: Props) {
   return (
     <>
       <div className="observatory" aria-hidden="true">
-        {years.map((date) => (
-          <img
-            key={date}
-            src={plate(date)}
-            alt=""
-            width="1800"
-            height="750"
-            loading="lazy"
-            className={year === date ? "present" : ""}
-          />
-        ))}
+        <img
+          key={year}
+          src={plate(year)}
+          alt=""
+          width="1800"
+          height="750"
+          loading="lazy"
+          className="present"
+        />
       </div>
       <button
         type="button"
         className="polar-expand"
         aria-haspopup="dialog"
         aria-label={ru ? "Рассмотреть обсерваторию" : "Enlarge observatory"}
-        onClick={() => viewer.current?.showModal()}
+        onClick={(event) => {
+          // Native dialog close restores the element focused before showModal().
+          // Pointer activation does not reliably focus the initiating button.
+          event.currentTarget.focus({ preventScroll: true });
+          viewer.current?.showModal();
+        }}
       >
         <svg
           width="18"

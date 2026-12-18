@@ -56,6 +56,14 @@ function orbit() {
 }
 
 export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonElement, signal: AbortSignal) {
+  // Leave the poster in place when WebGL is unavailable without fetching 3D data.
+  signal.throwIfAborted();
+  const context = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: true,
+    powerPreference: "low-power",
+  });
+  if (!context) throw new Error("WebGL unavailable");
   const [model, map, relief] = await Promise.all([
     fetch("/scene/sculpt.bin", { signal }).then((r) => {
       if (!r.ok) throw new Error("Hand unavailable");
@@ -65,12 +73,6 @@ export async function startScene(canvas: HTMLCanvasElement, button: HTMLButtonEl
     new T.TextureLoader().loadAsync("/scene/impact.webp"),
   ]);
   signal.throwIfAborted();
-  const context = canvas.getContext("webgl2", {
-    alpha: false,
-    antialias: true,
-    powerPreference: "low-power",
-  });
-  if (!context) throw new Error("WebGL unavailable");
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.flipY = false;
   relief.wrapS = T.RepeatWrapping;
