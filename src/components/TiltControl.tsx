@@ -69,10 +69,13 @@ export function TiltProvider({ children, view }: { children: ReactNode; view: st
   useEffect(() => {
     if (!enabled || !inView) return;
     const sample = { x: 0, y: 0 };
+    const angleOfScreen = () => screen.orientation?.angle ?? window.orientation ?? 0;
+    let lastAngle = angleOfScreen();
     let timeout = 0;
     const read = (event: DeviceOrientationEvent) => {
-      const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+      const angle = angleOfScreen();
       if (!calibration.current(event, angle, sample)) return;
+      lastAngle = angle;
       if (timeout) {
         clearTimeout(timeout);
         timeout = 0;
@@ -95,9 +98,24 @@ export function TiltProvider({ children, view }: { children: ReactNode; view: st
       timeout = window.setTimeout(() => setMode("unavailable"), 3500);
       window.addEventListener("deviceorientation", read);
     };
+    // Clear the last screen-relative vector as soon as the screen rotates.
+    // WebKit may deliver the next valid motion sample later; that sample sets
+    // the new neutral pose without requiring another permission request.
+    const orientation = screen.orientation;
+    const resetOrientation = () => {
+      const angle = angleOfScreen();
+      if (angle === lastAngle) return; // Both rotation events may describe the same change.
+      lastAngle = angle;
+      calibration.current = calibrateTilt();
+      publishTilt(null);
+    };
+    orientation?.addEventListener?.("change", resetOrientation);
+    window.addEventListener("orientationchange", resetOrientation);
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
+      orientation?.removeEventListener?.("change", resetOrientation);
+      window.removeEventListener("orientationchange", resetOrientation);
       document.removeEventListener("visibilitychange", sync);
       stop();
     };
